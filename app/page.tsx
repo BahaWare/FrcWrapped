@@ -513,7 +513,7 @@ function savePoster(blob: Blob, data: WrappedData) {
 }
 
 export default function Home() {
-  const [team, setTeam] = useState("9077");
+  const [team, setTeam] = useState("");
   const [year, setYear] = useState(Math.min(CURRENT_YEAR, 2026));
   const [data, setData] = useState<WrappedData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -842,7 +842,7 @@ export default function Home() {
               <span>TEAM NUMBER</span>
               <div className="input-shell">
                 <b>#</b>
-                <input inputMode="numeric" pattern="[0-9]*" placeholder="254" value={team} onChange={(event) => setTeam(event.target.value.replace(/\D/g, ""))} aria-label="FRC team number" />
+                <input inputMode="numeric" pattern="[0-9]*" placeholder="9077" value={team} onChange={(event) => setTeam(event.target.value.replace(/\D/g, ""))} aria-label="FRC team number" />
               </div>
             </label>
             <label>
