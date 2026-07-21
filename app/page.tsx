@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { CSSProperties, FormEvent, TouchEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Download, ExternalLink, Instagram, LoaderCircle, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, ExternalLink, Instagram, LoaderCircle, Sparkles, Trophy, Volume2, VolumeX } from "lucide-react";
 import type { WrappedData } from "@/lib/types";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -23,8 +23,64 @@ function location(team: WrappedData["team"]) {
   return [team.city, team.state_prov, team.country].filter(Boolean).join(", ");
 }
 
+type TeamPersona = { title: string; reason: string; score: number };
+
+function getTeamPersona(data: WrappedData): TeamPersona {
+  const { stats, awards, events, team, year } = data;
+  const awardText = awards.map((award) => award.name).join(" ").toLowerCase();
+  const rookieSeason = team.rookie_year !== null && year - team.rookie_year <= 1;
+  const peakRatio = stats.avgScore > 0 ? stats.highScore / stats.avgScore : 0;
+  const candidates: TeamPersona[] = [
+    {
+      title: "The Impact Engine",
+      reason: "Your season stood out for leadership, inspiration, and the impact made beyond the field.",
+      score: (/impact|chairman|leadership|inspir|gracious|dean's list/.test(awardText) ? 72 : 0) + awards.length * 3,
+    },
+    {
+      title: "The Hardware Hunter",
+      reason: `You turned strong performances into ${awards.length} piece${awards.length === 1 ? "" : "s"} of season hardware.`,
+      score: awards.length * 15 + stats.banners * 18,
+    },
+    {
+      title: "The Clutch Circuit",
+      reason: `${stats.playoffMatches} playoff matches and a ${stats.winStreak}-win streak made pressure look programmable.`,
+      score: stats.playoffMatches * 3.2 + stats.winStreak * 4 + stats.winRate / 6,
+    },
+    {
+      title: "The Momentum Machine",
+      reason: `Your hottest run linked ${stats.winStreak} wins together and kept the season moving forward.`,
+      score: stats.winStreak * 7 + stats.winRate / 5,
+    },
+    {
+      title: "The Alliance Architect",
+      reason: `You built chemistry across ${stats.uniquePartners} alliance partners and kept collaboration at the center.`,
+      score: stats.uniquePartners / 1.8 + stats.topPartnerMatches * 2.5,
+    },
+    {
+      title: "The Road Warrior",
+      reason: `${events.length} events and ${stats.matches} matches turned your season into a full-scale tour.`,
+      score: events.length * 11 + stats.matches / 4,
+    },
+    {
+      title: "The Scoreboard Storm",
+      reason: `A peak score of ${stats.highScore} showed how loud your alliance could get when everything clicked.`,
+      score: stats.winRate / 3 + Math.min(peakRatio, 2.5) * 10,
+    },
+    {
+      title: "The Rookie Spark",
+      reason: "A young team, a fearless season, and the kind of energy that makes the whole program brighter.",
+      score: rookieSeason ? 76 + stats.matches / 5 : -1,
+    },
+  ];
+
+  return candidates
+    .map((candidate, index) => ({ ...candidate, score: candidate.score + ((team.team_number * (index + 3)) % 7) / 10 }))
+    .sort((a, b) => b.score - a.score)[0];
+}
+
 function createSlides(data: WrappedData): Slide[] {
   const { stats, team, events, awards, year } = data;
+  const persona = getTeamPersona(data);
   const eventNames = events.slice(0, 3).map((event) => event.name).join(" • ");
   const eventLookup = new Map(events.map((event) => [event.key, event.name]));
   return [
@@ -36,6 +92,14 @@ function createSlides(data: WrappedData): Slide[] {
       metricLabel: location(team) || "FIRST Robotics Competition",
       accent: "lime",
       showAvatar: true,
+    },
+    {
+      eyebrow: "YOUR SEASON PERSONA",
+      title: <>Meet <em>{persona.title}.</em></>,
+      copy: persona.reason,
+      metric: String(stats.winStreak || stats.playoffMatches || stats.matches),
+      metricLabel: stats.winStreak ? "wins in your hottest streak" : stats.playoffMatches ? "playoff appearances" : "matches that shaped the persona",
+      accent: "coral",
     },
     {
       eyebrow: "THE JOURNEY",
@@ -164,6 +228,7 @@ function fitText(context: CanvasRenderingContext2D, text: string, maxWidth: numb
 }
 
 async function createPosterBlob(data: WrappedData, accent: string) {
+  const persona = getTeamPersona(data);
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -240,12 +305,17 @@ async function createPosterBlob(data: WrappedData, accent: string) {
   ctx.font = "700 23px Arial";
   ctx.fillStyle = "rgba(246,244,237,.72)";
   ctx.fillText(`${data.year} SEASON • ${location(data.team).toUpperCase() || "FIRST ROBOTICS COMPETITION"}`, 80, 514);
+  ctx.fillStyle = accent;
+  ctx.font = "800 18px Arial";
+  ctx.letterSpacing = "2px";
+  ctx.fillText(`SEASON PERSONA • ${persona.title.toUpperCase()}`, 80, 550);
+  ctx.letterSpacing = "0px";
 
   ctx.strokeStyle = "rgba(246,244,237,.35)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(80, 564);
-  ctx.lineTo(1000, 564);
+  ctx.moveTo(80, 580);
+  ctx.lineTo(1000, 580);
   ctx.stroke();
 
   const metrics = [
@@ -412,7 +482,7 @@ async function createPosterBlob(data: WrappedData, accent: string) {
     ctx.fillStyle = "rgba(246,244,237,.68)";
     ctx.font = "600 18px Arial";
     const recapLocation = data.events.map((event) => event.city).filter(Boolean).slice(0, 3).join(" → ");
-    ctx.fillText(fitText(ctx, recapLocation || `${data.team.nickname || data.team.name} made every match count.`, 860), 106, recapTop + 128);
+    ctx.fillText(fitText(ctx, `${persona.title} • ${recapLocation || `${data.team.nickname || data.team.name} made every match count.`}`, 860), 106, recapTop + 128);
   }
 
   ctx.fillStyle = "#f6f4ed";
@@ -452,8 +522,12 @@ export default function Home() {
   const [teamColor, setTeamColor] = useState("#d7ff32");
   const [shareNotice, setShareNotice] = useState("");
   const [posterPreview, setPosterPreview] = useState("");
+  const [musicOn, setMusicOn] = useState(false);
   const touchStart = useRef<number | null>(null);
   const posterBlob = useRef<Blob | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
+  const musicTimer = useRef<number | null>(null);
+  const musicStep = useRef(0);
   const slides = useMemo(() => data ? createSlides(data) : [], [data]);
 
   useEffect(() => {
@@ -470,6 +544,10 @@ export default function Home() {
     if (!data?.avatar) return;
     pickLogoColor(data.avatar, setTeamColor);
   }, [data?.avatar]);
+
+  useEffect(() => {
+    if (data) window.scrollTo(0, 0);
+  }, [data, slide]);
 
   useEffect(() => {
     posterBlob.current = null;
@@ -489,6 +567,63 @@ export default function Home() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [data, teamColor]);
+
+  useEffect(() => () => {
+    if (musicTimer.current !== null) window.clearInterval(musicTimer.current);
+    if (audioContext.current) void audioContext.current.close();
+  }, []);
+
+  function playMusicBeat(context: AudioContext, destination: AudioNode) {
+    const melody = [130.81, 164.81, 196, 246.94, 220, 174.61, 146.83, 196];
+    const frequency = melody[musicStep.current % melody.length];
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const envelope = context.createGain();
+    oscillator.type = musicStep.current % 2 ? "triangle" : "sine";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    envelope.gain.setValueAtTime(0.0001, now);
+    envelope.gain.exponentialRampToValueAtTime(0.16, now + 0.035);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+    oscillator.connect(envelope).connect(destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.75);
+
+    if (musicStep.current % 4 === 0) {
+      const bass = context.createOscillator();
+      const bassEnvelope = context.createGain();
+      bass.type = "sine";
+      bass.frequency.setValueAtTime(frequency / 2, now);
+      bassEnvelope.gain.setValueAtTime(0.0001, now);
+      bassEnvelope.gain.exponentialRampToValueAtTime(0.11, now + 0.05);
+      bassEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+      bass.connect(bassEnvelope).connect(destination);
+      bass.start(now);
+      bass.stop(now + 1.4);
+    }
+    musicStep.current += 1;
+  }
+
+  async function toggleMusic() {
+    if (musicOn) {
+      if (musicTimer.current !== null) window.clearInterval(musicTimer.current);
+      musicTimer.current = null;
+      if (audioContext.current) await audioContext.current.close();
+      audioContext.current = null;
+      setMusicOn(false);
+      return;
+    }
+
+    const context = new AudioContext();
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.16, context.currentTime);
+    master.connect(context.destination);
+    audioContext.current = context;
+    musicStep.current = 0;
+    await context.resume();
+    playMusicBeat(context, master);
+    musicTimer.current = window.setInterval(() => playMusicBeat(context, master), 620);
+    setMusicOn(true);
+  }
 
   function finishSwipe(event: TouchEvent<HTMLElement>) {
     if (touchStart.current === null || !slides.length) return;
@@ -580,7 +715,12 @@ export default function Home() {
           <div className="progress" aria-label={`Slide ${slide + 1} of ${slides.length}`}>
             {slides.map((_, index) => <span key={index} className={index <= slide ? "active" : ""} />)}
           </div>
-          <span className="slide-count">{String(slide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+          <div className="story-nav-meta">
+            <button className="audio-toggle" onClick={toggleMusic} aria-label={musicOn ? "Turn background music off" : "Turn background music on"} title={musicOn ? "Music off" : "Music on"}>
+              {musicOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            </button>
+            <span className="slide-count">{String(slide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+          </div>
         </header>
 
         <button className="tap-zone tap-zone--left" aria-label="Previous slide" onClick={() => setSlide(Math.max(0, slide - 1))} disabled={slide === 0} />
@@ -660,7 +800,12 @@ export default function Home() {
           <Image className="first-logo" src="/first-horizontal.png" width={112} height={28} alt="FIRST" priority />
           <span className="rewind-word">REWIND</span>
         </a>
-        <span className="nav-note">MAKE YOUR OWN AT THECROWN9077.COM/WRAPPED</span>
+        <div className="nav-actions">
+          <span className="nav-note">MAKE YOUR OWN AT THECROWN9077.COM/WRAPPED</span>
+          <button className="audio-toggle" onClick={toggleMusic} aria-label={musicOn ? "Turn background music off" : "Turn background music on"} title={musicOn ? "Music off" : "Music on"}>
+            {musicOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
+        </div>
       </header>
 
       <section className="hero">
