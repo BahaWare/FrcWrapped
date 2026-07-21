@@ -590,7 +590,7 @@ export default function Home() {
   }, []);
 
   function playMusicBeat(context: AudioContext, destination: AudioNode) {
-    const melody = [130.81, 164.81, 196, 246.94, 220, 174.61, 146.83, 196];
+    const melody = [261.63, 329.63, 392, 493.88, 440, 349.23, 293.66, 392];
     const frequency = melody[musicStep.current % melody.length];
     const now = context.currentTime;
     const oscillator = context.createOscillator();
@@ -598,7 +598,7 @@ export default function Home() {
     oscillator.type = musicStep.current % 2 ? "triangle" : "sine";
     oscillator.frequency.setValueAtTime(frequency, now);
     envelope.gain.setValueAtTime(0.0001, now);
-    envelope.gain.exponentialRampToValueAtTime(0.16, now + 0.035);
+    envelope.gain.exponentialRampToValueAtTime(0.28, now + 0.035);
     envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
     oscillator.connect(envelope).connect(destination);
     oscillator.start(now);
@@ -610,7 +610,7 @@ export default function Home() {
       bass.type = "sine";
       bass.frequency.setValueAtTime(frequency / 2, now);
       bassEnvelope.gain.setValueAtTime(0.0001, now);
-      bassEnvelope.gain.exponentialRampToValueAtTime(0.11, now + 0.05);
+      bassEnvelope.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
       bassEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
       bass.connect(bassEnvelope).connect(destination);
       bass.start(now);
@@ -619,19 +619,11 @@ export default function Home() {
     musicStep.current += 1;
   }
 
-  async function toggleMusic() {
-    if (musicOn) {
-      if (musicTimer.current !== null) window.clearInterval(musicTimer.current);
-      musicTimer.current = null;
-      if (audioContext.current) await audioContext.current.close();
-      audioContext.current = null;
-      setMusicOn(false);
-      return;
-    }
-
+  async function startMusic() {
+    if (audioContext.current) return;
     const context = new AudioContext();
     const master = context.createGain();
-    master.gain.setValueAtTime(0.16, context.currentTime);
+    master.gain.setValueAtTime(0.32, context.currentTime);
     master.connect(context.destination);
     audioContext.current = context;
     musicStep.current = 0;
@@ -639,6 +631,18 @@ export default function Home() {
     playMusicBeat(context, master);
     musicTimer.current = window.setInterval(() => playMusicBeat(context, master), 620);
     setMusicOn(true);
+  }
+
+  async function toggleMusic() {
+    if (!musicOn) {
+      await startMusic();
+      return;
+    }
+    if (musicTimer.current !== null) window.clearInterval(musicTimer.current);
+    musicTimer.current = null;
+    if (audioContext.current) await audioContext.current.close();
+    audioContext.current = null;
+    setMusicOn(false);
   }
 
   function finishSwipe(event: TouchEvent<HTMLElement>) {
@@ -653,6 +657,7 @@ export default function Home() {
   async function loadWrapped(event: FormEvent) {
     event.preventDefault();
     if (!team.trim()) return;
+    if (!musicOn) void startMusic();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setLoading(true);
     setError("");
@@ -712,6 +717,15 @@ export default function Home() {
     }
   }
 
+  function returnHome() {
+    setData(null);
+    setTeam("");
+    setSlide(0);
+    setShareNotice("");
+    window.history.replaceState(null, "", window.location.pathname);
+    window.scrollTo(0, 0);
+  }
+
   if (data) {
     const current = slides[slide];
     const isLast = slide === slides.length - 1;
@@ -724,7 +738,7 @@ export default function Home() {
       >
         <div className="noise" />
         <header className="story-nav">
-          <button className="brand brand--button" onClick={() => setData(null)} aria-label="Back home">
+          <button className="brand brand--button" onClick={returnHome} aria-label="Back home">
             <Image className="first-logo" src="/first-horizontal.png" width={112} height={28} alt="FIRST" priority />
             <span className="rewind-word">REWIND</span>
           </button>
@@ -842,7 +856,7 @@ export default function Home() {
               <span>TEAM NUMBER</span>
               <div className="input-shell">
                 <b>#</b>
-                <input inputMode="numeric" pattern="[0-9]*" placeholder="9077" value={team} onChange={(event) => setTeam(event.target.value.replace(/\D/g, ""))} aria-label="FRC team number" />
+                <input inputMode="numeric" pattern="[0-9]*" placeholder="9077" value={team} onChange={(event) => setTeam(event.target.value.replace(/\D/g, ""))} autoComplete="off" name="frc-team-number" aria-label="FRC team number" />
               </div>
             </label>
             <label>
