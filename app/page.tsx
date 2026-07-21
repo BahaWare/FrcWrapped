@@ -513,7 +513,7 @@ function savePoster(blob: Blob, data: WrappedData) {
 }
 
 export default function Home() {
-  const [team, setTeam] = useState("");
+  const [team, setTeam] = useState("9077");
   const [year, setYear] = useState(Math.min(CURRENT_YEAR, 2026));
   const [data, setData] = useState<WrappedData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -548,6 +548,22 @@ export default function Home() {
   useEffect(() => {
     if (data) window.scrollTo(0, 0);
   }, [data, slide]);
+
+  useEffect(() => {
+    if (!data || !slides.length) return;
+    function handleStoryKeys(event: KeyboardEvent) {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setSlide((current) => Math.min(slides.length - 1, current + 1));
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setSlide((current) => Math.max(0, current - 1));
+      }
+    }
+    window.addEventListener("keydown", handleStoryKeys);
+    return () => window.removeEventListener("keydown", handleStoryKeys);
+  }, [data, slides.length]);
 
   useEffect(() => {
     posterBlob.current = null;
