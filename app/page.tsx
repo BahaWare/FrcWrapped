@@ -490,7 +490,7 @@ async function createPosterBlob(data: WrappedData, accent: string) {
   ctx.fillText("BUILT TO COMPETE. MADE TO INSPIRE.", 80, 1798);
   ctx.fillStyle = accent;
   ctx.font = "800 24px Arial";
-  ctx.fillText("THECROWN9077.COM/WRAPPED", 80, 1844);
+  ctx.fillText("THECROWN9077.COM/REWIND", 80, 1844);
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(246,244,237,.56)";
   ctx.font = "500 18px Arial";
@@ -701,7 +701,7 @@ export default function Home() {
       const shareData = {
         files: [file],
         title: `${data.team.nickname} — ${data.year} FRC Rewind`,
-        text: `Team ${data.team.team_number}'s ${data.year} season • Make yours at thecrown9077.com/wrapped\n\nDon't forget to mention us: @9077thecrown`,
+        text: `Team ${data.team.team_number}'s ${data.year} season • Make yours at thecrown9077.com/rewind\n\nDon't forget to mention us: @9077thecrown`,
       };
 
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
@@ -808,7 +808,7 @@ export default function Home() {
         </section>
 
         <footer className={`story-footer ${isLast ? "story-footer--final" : ""}`}>
-          <p>Make your own at thecrown9077.com/wrapped · Data by <a href={`https://www.thebluealliance.com/team/${data.team.team_number}/${data.year}`} target="_blank">The Blue Alliance <ExternalLink size={13} /></a></p>
+          <p>Make your own at thecrown9077.com/rewind · Data by <a href={`https://www.thebluealliance.com/team/${data.team.team_number}/${data.year}`} target="_blank">The Blue Alliance <ExternalLink size={13} /></a></p>
           <div className="story-actions">
             {isLast && <button className="icon-button" onClick={downloadPoster} title="Download poster" aria-label="Download poster"><Download size={20} /></button>}
             {isLast && <button className="share-button" onClick={sharePoster}><Instagram size={18} /><span>Share image<small>Mention @9077thecrown</small></span></button>}
@@ -831,7 +831,7 @@ export default function Home() {
           <span className="rewind-word">REWIND</span>
         </a>
         <div className="nav-actions">
-          <span className="nav-note">MAKE YOUR OWN AT THECROWN9077.COM/WRAPPED</span>
+          <span className="nav-note">MAKE YOUR OWN AT THECROWN9077.COM/REWIND</span>
           <button className="audio-toggle" onClick={toggleMusic} aria-label={musicOn ? "Turn background music off" : "Turn background music on"} title={musicOn ? "Music off" : "Music on"}>
             {musicOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>

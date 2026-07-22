@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://frcwrapped.vercel.app"),
+  metadataBase: new URL("https://thecrown9077.com"),
   title: {
     default: "FRC Rewind — Turn Your Robotics Season Into a Story",
     template: "%s | FRC Rewind",
@@ -23,20 +23,20 @@ export const metadata: Metadata = {
     "FRC 9077",
     "The Crown robotics",
   ],
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/rewind" },
   openGraph: {
     type: "website",
-    url: "/",
+    url: "/rewind",
     siteName: "FRC Rewind",
     title: "FRC Rewind — Your Season. Your Story.",
     description: "Turn any FRC team's matches, milestones, alliances, and awards into a story made to share.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "FRC Rewind season recap creator" }],
+    images: [{ url: "/rewind/opengraph-image", width: 1200, height: 630, alt: "FRC Rewind season recap creator" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "FRC Rewind — Your Season. Your Story.",
     description: "Create a free, shareable FRC season recap powered by The Blue Alliance.",
-    images: ["/opengraph-image"],
+    images: ["/rewind/opengraph-image"],
   },
   robots: {
     index: true,
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "FRC Rewind",
-    url: "https://frcwrapped.vercel.app",
+    url: "https://thecrown9077.com/rewind",
     description: "A free shareable season recap generator for FIRST Robotics Competition teams.",
     applicationCategory: "EntertainmentApplication",
     operatingSystem: "Any",
