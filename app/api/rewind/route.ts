@@ -11,14 +11,14 @@ async function tba<T>(path: string, key: string): Promise<T> {
       next: { revalidate: 3600 },
     });
   } catch (error) {
-    console.error("[wrapped] TBA network error", path, error);
+    console.error("[rewind] TBA network error", path, error);
     throw error;
   }
 
   if (response.status === 404) throw new Error("TEAM_NOT_FOUND");
   if (response.status === 401 || response.status === 403) throw new Error("AUTH_FAILED");
   if (!response.ok) {
-    console.error("[wrapped] TBA response error", path, response.status);
+    console.error("[rewind] TBA response error", path, response.status);
     throw new Error(`TBA_${response.status}`);
   }
   return response.json() as Promise<T>;

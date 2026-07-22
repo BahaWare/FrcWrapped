@@ -662,7 +662,7 @@ export default function Home() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/wrapped?team=${encodeURIComponent(team)}&year=${year}`);
+      const response = await fetch(`/api/rewind?team=${encodeURIComponent(team)}&year=${year}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Something went wrong.");
       setData(result);
